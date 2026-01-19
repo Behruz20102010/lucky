@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Case Opening</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  background: #111;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.case {
+  padding: 20px;
+  background: #222;
+  margin: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎁 Case Opening</h2>
+
+<h3>⭐ Balance: <span id="balance">0</span></h3>
+
+<div class="case" onclick="openCase(20)">
+🎁 Basic Case — 20 ⭐
+</div>
+
+<div class="case" onclick="openCase(50)">
+💎 Premium Case — 50 ⭐
+</div>
+
+<br>
+
+<button onclick="topUp(100)">➕ Top Up 100 ⭐</button>
+
+<script>
+let tg = window.Telegram.WebApp;
+tg.expand();
+
+let balance = 0;
+
+// Request balance
+tg.sendData(JSON.stringify({ action: "get_balance" }));
+
+// Listen bot messages
+tg.onEvent("mainButtonClicked", () => {});
+
+// Update balance manually (copy from bot message)
+tg.onEvent("messageReceived", (event) => {
+  try {
+    let data = JSON.parse(event.data);
+    if (data.balance !== undefined) {
+      balance = data.balance;
+      document.getElementById("balance").innerText = balance;
+    }
+  } catch {}
+});
+
+function openCase(price) {
+  tg.sendData(JSON.stringify({
+    action: "open_case",
+    price: price
+  }));
+
+  alert("🎁 Case opening...");
+}
+
+function topUp(stars) {
+  tg.sendData(JSON.stringify({
+    action: "request_topup",
+    stars: stars
+  }));
+
+  alert("💳 Payment request sent!");
+}
+</script>
+
+</body>
+</html>
